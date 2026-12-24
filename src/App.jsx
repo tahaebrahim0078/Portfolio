@@ -1,42 +1,20 @@
-import Hero from "./components/2-hero/hero";
-import Header from "./components/1-header/header";
+import { useEffect } from "react";
+import Cinema from "./cinema/Cinema";
+import PlainSite from "./PlainSite";
 
-import Main from "./components/3-main/main";
-import Contact from "./components/4-contact/contact";
-import Footer from "./components/5-footer/footer";
-import { useEffect, useState } from "react";
-
-function App() {
-  useEffect(() => {
-    window.addEventListener("scroll", () => {
-      if (window.scrollY > 300) {
-        setshowScroll(true);
-      } else {
-        setshowScroll(false);
-      }
-    });
-  }, []);
-  const [showScroll, setshowScroll] = useState(false);
-  return (
-    <div id="up" className="main-every-thing">
-      <Header />
-
-      <Hero />
-      <div className="lineHr" />
-      <Main />
-      <div className="lineHr" />
-      <Contact />
-      <div className="lineHr" />
-      <Footer />
-
-      <a href="#up">
-        <button
-          style={{ opacity: showScroll ? 1 : 0 }}
-          className="scroll-to-top icon-keyboard_arrow_up"
-        ></button>
-      </a>
-    </div>
-  );
+// ?plain in the address, or a "reduce motion" system setting, gives the
+// ordinary page. Everyone else gets the scenes.
+function wantsPlain() {
+  if (new URLSearchParams(window.location.search).has("plain")) return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export default App;
+const plain = wantsPlain();
+
+export default function App() {
+  useEffect(() => {
+    document.documentElement.classList.toggle("cinema", !plain);
+  }, []);
+
+  return plain ? <PlainSite /> : <Cinema />;
+}

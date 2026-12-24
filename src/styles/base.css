@@ -1,0 +1,229 @@
+:root {
+  --ink: #08080a;
+  --ink-2: #121215;
+  --ink-3: #1b1b20;
+  --paper: #f3efe6;
+  --muted: #a9a59c;
+  --red: #e60033;
+  --red-deep: #8a0020;
+  --gold: #ffc61a;
+  --line: rgba(243, 239, 230, 0.16);
+  --iris: #e60033;
+  --iris-hot: #ff5a6e;
+  --iris-deep: #6d0019;
+  --display: "Dela Gothic One", "Arial Black", system-ui, sans-serif;
+  --ui: "Chakra Petch", system-ui, sans-serif;
+  /* Kanji are decoration only, so they use the device font: the Dela Gothic
+     Japanese file is close to 1 MB. */
+  --jp: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  --hud-h: 113px;
+  --wrap: min(1200px, 100% - 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--hud-h);
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--ui);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--paper);
+  background-color: var(--ink);
+  background-image: radial-gradient(circle, rgba(243, 239, 230, 0.055) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+  overflow-x: hidden;
+}
+
+body.locked {
+  overflow: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+section:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--red);
+  color: #fff;
+}
+
+.wrap {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+}
+
+/* Section heading: number plate, title, kanji. */
+.title {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  border-bottom: 3px solid var(--paper);
+  padding-bottom: 0.9rem;
+}
+
+.title__no {
+  flex: none;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0.55rem 0.7rem;
+  background: var(--red);
+  color: #fff;
+  transform: skewX(-10deg);
+}
+
+.title__text {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2rem, 6.4vw, 4.4rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.title__jp {
+  margin-left: auto;
+  font-family: var(--jp);
+  font-weight: 900;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--red);
+}
+
+.title__sub {
+  margin-top: -1.6rem;
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+  max-width: 46ch;
+  color: var(--muted);
+}
+
+/* Skewed arcade button. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.1rem;
+  padding: 0.7rem 1.5rem;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  background: var(--red);
+  border: 2px solid var(--paper);
+  box-shadow: 6px 6px 0 #000, 6px 6px 0 2px var(--paper);
+  transform: skewX(-10deg);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.btn > span {
+  display: inline-block;
+  transform: skewX(10deg);
+}
+
+.btn:hover {
+  transform: skewX(-10deg) translate(-3px, -3px);
+  box-shadow: 9px 9px 0 #000, 9px 9px 0 2px var(--paper);
+}
+
+.btn:active {
+  transform: skewX(-10deg) translate(3px, 3px);
+  box-shadow: 2px 2px 0 #000, 2px 2px 0 2px var(--paper);
+}
+
+.btn--ghost {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn--ghost:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.btn--sm {
+  min-height: 2.5rem;
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.btn--sm:hover {
+  box-shadow: 6px 6px 0 #000;
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --hud-h: 101px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -2,14 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/LOGOTAHA copy.png" />
-    
+    <link rel="icon" type="image/png" href="/LOGOTAHA copy.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TahaEbrahim</title>
-    <link rel="stylesheet" href="/style.css">
+    <meta name="theme-color" content="#08080a" />
+    <meta
+      name="description"
+      content="Taha Ebrahim — software designer and front-end developer. React, Next.js and TypeScript. Pick a stage and see the work."
+    />
+    <title>Taha Ebrahim — Front-End Developer</title>
+    <link rel="preload" as="image" href="/scenes/awaken.webp" />
   </head>
-  <body >
-    <div id="root"></div>
+  <body>
+    <div id="root">
+      <!-- Shown until the script arrives; React replaces it. -->
+      <p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;background:#000;color:#e60033;font:700 12px/1 system-ui,sans-serif;letter-spacing:.4em;text-transform:uppercase">Loading</p>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
