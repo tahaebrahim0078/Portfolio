@@ -113,3 +113,38 @@ export const stages = [
 ];
 
 export const FORMSPREE_ID = "mgegrzpv";
+
+// ---------- The film (default site) ----------
+
+export const beatLabels = ["Start", "Blade", "Backlog", "Work", "Contact"];
+
+export const filmCopy = {
+  start: {
+    eyebrow: "Front-end developer",
+    lead: "I design and build fast, animated interfaces with React, Next.js and TypeScript.",
+    work: "See the work",
+    contact: "Contact",
+  },
+  blade: {
+    eyebrow: "The blade",
+    title: ["The tool changes.", "The craft stays."],
+    lead: "Editor or blade, the job is the same: take something heavy and make it feel light. These are the tools I reach for.",
+  },
+  backlog: {
+    eyebrow: "The backlog",
+    title: ["Every project starts as", "a wall of tasks."],
+    hint: "Drag across the cards to cut them",
+    hintTouch: "Swipe across the cards to cut them",
+    button: "Cut them",
+  },
+  work: {
+    eyebrow: "The work",
+    title: "What came out",
+    note: "Six projects. Open one.",
+  },
+  contact: {
+    eyebrow: "Your move",
+    title: ["Blade sheathed.", "What's next?"],
+    lead: "Got a project, a role or an idea? Send it over. I read every message and answer the ones I can help with.",
+  },
+};

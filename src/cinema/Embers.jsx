@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 const COUNT = 46;
 
 // Drifting embers over every scene. One small canvas, paused when the tab is hidden.
-export default function Embers() {
+export default function Embers({ className = "cine__embers" }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -77,5 +77,5 @@ export default function Embers() {
     };
   }, []);
 
-  return <canvas ref={ref} className="cine__embers" aria-hidden="true" />;
+  return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

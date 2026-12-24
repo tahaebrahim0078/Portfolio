@@ -1,0 +1,1076 @@
+/* The film: five stops of one continuous clip, with the words beside it. */
+
+html.film,
+html.film body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000;
+}
+
+.film {
+  --ice: #cfe9ff;
+  --blood: #ff3355;
+  --night: #050507;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--paper);
+  font-family: var(--ui);
+}
+
+/* ---------- Picture ---------- */
+.film__band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--band);
+  overflow: hidden;
+}
+
+.film__media {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transition: transform 1.4s cubic-bezier(0.3, 0.1, 0.2, 1);
+  will-change: transform;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A held frame fades in over the one before it, which leaves afterwards. */
+.layer--still {
+  transition: opacity 0s 0.5s;
+}
+
+.layer--still.is-on {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.layer--idle {
+  z-index: 2;
+  transition: opacity 0.35s ease;
+}
+
+.layer--clip {
+  z-index: 3;
+  transition: opacity 0.2s ease;
+}
+
+.layer--idle.is-on,
+.layer--clip.is-on {
+  opacity: 1;
+}
+
+.layer--clip.is-on {
+  transition-duration: 0.12s;
+}
+
+/* Darkening for the words. Each layout of words has its own. */
+.film__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 5, 7, 0.6), transparent 17%, transparent 78%, rgba(5, 5, 7, 0.66));
+}
+
+.film__shade::before,
+.film__shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.film__shade::before {
+  background: linear-gradient(90deg, transparent 36%, rgba(5, 5, 7, 0.78) 74%);
+}
+
+.film__shade::after {
+  background: radial-gradient(120% 95% at 72% 50%, rgba(5, 5, 7, 0.84), rgba(5, 5, 7, 0.5) 62%, transparent);
+}
+
+.film__shade[data-panel="0"]::before,
+.film__shade[data-panel="1"]::before,
+.film__shade[data-panel="4"]::before {
+  opacity: 1;
+}
+
+/* Let the burst be seen before the room dims for the screenshots. */
+.film__shade[data-panel="3"]::after {
+  opacity: 1;
+  transition: opacity 1.1s ease 0.75s;
+}
+
+.film__shade[data-panel="3"][data-instant]::after {
+  transition-delay: 0s;
+}
+
+.film__embers {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.film__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #000;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 1.1s ease 0.15s;
+}
+
+.film__veil span {
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.film.is-ready .film__veil {
+  opacity: 0;
+}
+
+/* ---------- Words ---------- */
+.film__panel {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.pane {
+  pointer-events: auto;
+}
+
+.pane [data-focus]:focus {
+  outline: none;
+}
+
+.up {
+  animation: f-up 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 90ms + 140ms);
+}
+
+@keyframes f-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.pane--side {
+  position: absolute;
+  left: 56%;
+  right: 6.5rem;
+  top: 50%;
+  max-width: 38rem;
+  max-height: calc(100% - 9rem);
+  padding: 0.5rem 0.25rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  transform: translateY(-50%);
+}
+
+.pane--side::-webkit-scrollbar,
+.pane--work::-webkit-scrollbar,
+.pview__grid::-webkit-scrollbar {
+  display: none;
+}
+
+.eyebrow-f {
+  font-weight: 700;
+  font-size: 0.76rem;
+  line-height: 1.2;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--blood);
+}
+
+.name {
+  margin-top: 0.9rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, min(5.2vw, 12vh), 5.3rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, 0.7);
+}
+
+.name span,
+.title-f span {
+  color: var(--blood);
+}
+
+.title-f {
+  margin-top: 0.8rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.55rem, min(3.1vw, 6.4vh), 2.9rem);
+  line-height: 1.1;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.75);
+}
+
+.title-f--sm {
+  font-size: clamp(1.4rem, min(2.4vw, 5vh), 2.1rem);
+}
+
+.lead-f {
+  max-width: 31rem;
+  margin-top: 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #dcd8ce;
+}
+
+.row-f {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+
+.fbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0.65rem 1.4rem;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  background: var(--red);
+  border: 1px solid transparent;
+  /* One corner sliced off. */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+
+.fbtn:hover {
+  background: #ff1f4b;
+  transform: translateY(-2px);
+}
+
+.fbtn--ghost {
+  background: rgba(243, 239, 230, 0.1);
+  border-color: rgba(243, 239, 230, 0.4);
+}
+
+.fbtn--ghost:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.fbtn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.film :focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+/* Skills */
+.skills {
+  display: grid;
+  gap: 0.95rem;
+  margin-top: 1.5rem;
+}
+
+.skills__row h3 {
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.skills__row ul,
+.tags-f {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+
+.skills__row li,
+.tags-f li {
+  padding: 0.32rem 0.72rem;
+  font-weight: 500;
+  font-size: 0.88rem;
+  color: var(--ice);
+  background: rgba(207, 233, 255, 0.07);
+  border: 1px solid rgba(207, 233, 255, 0.3);
+}
+
+.skills__row:first-child li {
+  color: #fff;
+  background: rgba(230, 0, 51, 0.16);
+  border-color: rgba(255, 51, 85, 0.65);
+}
+
+.tags-f {
+  margin-top: 1.2rem;
+}
+
+/* The task wall */
+.pane--backlog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cutzone {
+  position: absolute;
+  left: 44%;
+  right: 0;
+  top: 9%;
+  bottom: 9%;
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.cutzone__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  width: max-content;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 0.5rem 0.95rem;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ice);
+  background: rgba(5, 5, 7, 0.6);
+  border: 1px dashed rgba(207, 233, 255, 0.5);
+  pointer-events: none;
+  animation: f-up 0.6s ease 0.7s both, f-pulse 1.9s ease-in-out 1.4s infinite;
+}
+
+.cutzone.is-drawing .cutzone__hint {
+  visibility: hidden;
+}
+
+@keyframes f-pulse {
+  50% {
+    border-color: var(--blood);
+    color: #fff;
+  }
+}
+
+.trail,
+.fslash {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.trail {
+  position: fixed;
+}
+
+.trail line,
+.fslash line {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px var(--red)) drop-shadow(0 0 16px var(--red));
+}
+
+.fslash {
+  animation: f-slash 0.75s ease-out both;
+}
+
+.fslash line {
+  stroke-width: 4;
+}
+
+@keyframes f-slash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.pane__caption {
+  position: absolute;
+  left: 4%;
+  bottom: 5.5%;
+  max-width: 36rem;
+  pointer-events: auto;
+}
+
+/* The work */
+.pane--work {
+  position: absolute;
+  left: 41%;
+  right: 6.5rem;
+  top: 5.2rem;
+  bottom: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pane--work.is-flying,
+.film--compact .pane--work.is-flying {
+  overflow: visible;
+}
+
+.work__head {
+  margin-top: auto;
+  margin-bottom: 1.15rem;
+}
+
+.work__head .title-f {
+  margin-top: 0.5rem;
+}
+
+.work__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-bottom: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: block;
+  transform-origin: 0 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card__in {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #0c0c10;
+  border: 1px solid rgba(207, 233, 255, 0.35);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+
+.card__name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+}
+
+.card__name small {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--blood);
+}
+
+/* The card as it looks in the film: a pane of pale glass. */
+.card__glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(236, 246, 255, 0.96), rgba(176, 208, 236, 0.92));
+  box-shadow: inset 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.card:hover .card__in,
+.card:focus-visible .card__in {
+  border-color: var(--blood);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7), 0 0 28px rgba(230, 0, 51, 0.4);
+  transform: translateY(-6px);
+}
+
+/* One project */
+.pview {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+.pview__sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #060608;
+  animation: f-wipe 0.55s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+@keyframes f-wipe {
+  from {
+    clip-path: polygon(0 0, 0 0, -25% 100%, -25% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%);
+  }
+}
+
+.pview__blade {
+  position: absolute;
+  top: -10%;
+  left: 0;
+  width: 3px;
+  height: 120%;
+  background: #fff;
+  box-shadow: 0 0 12px 3px var(--red);
+  pointer-events: none;
+  animation: f-blade 0.55s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+@keyframes f-blade {
+  from {
+    opacity: 1;
+    transform: translateX(-12vw) skewX(-14deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(112vw) skewX(-14deg);
+  }
+}
+
+.pview__bg {
+  position: absolute;
+  inset: -8%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(42px) brightness(0.26) saturate(1.2);
+}
+
+.pview__grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3.5vw;
+  padding: 6rem 7rem 3rem 5vw;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pview__shot {
+  display: block;
+  border: 1px solid rgba(243, 239, 230, 0.22);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+}
+
+.pview__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pview__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin-top: 1.8rem;
+}
+
+.pview__nav button,
+.socials-f a {
+  padding: 0.3rem 0;
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(243, 239, 230, 0.75);
+  border-bottom: 1px solid rgba(243, 239, 230, 0.25);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.pview__nav button:hover,
+.socials-f a:hover {
+  color: #fff;
+  border-color: var(--blood);
+}
+
+/* Contact */
+.pane--contact {
+  padding: 1.7rem 1.9rem;
+  background: rgba(5, 5, 7, 0.62);
+  border: 1px solid rgba(243, 239, 230, 0.1);
+  backdrop-filter: blur(8px);
+}
+
+.pane--contact .title-f {
+  font-size: clamp(1.4rem, min(2.5vw, 5.2vh), 2.2rem);
+}
+
+.fform {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1.3rem;
+}
+
+.fform label {
+  margin-top: 0.4rem;
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fform input,
+.fform textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  color: var(--paper);
+  background: rgba(5, 5, 7, 0.75);
+  border: 1px solid rgba(243, 239, 230, 0.26);
+  border-radius: 0;
+  resize: vertical;
+}
+
+.fform input:focus,
+.fform textarea:focus {
+  border-color: var(--blood);
+  outline: none;
+}
+
+.fform .fbtn {
+  justify-self: start;
+  margin-top: 0.8rem;
+}
+
+.fform__error {
+  font-size: 0.85rem;
+  color: var(--blood);
+}
+
+.fform--done strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  color: var(--blood);
+}
+
+.socials-f {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.3rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- What stays on screen ---------- */
+.fchrome {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.fchrome > * {
+  pointer-events: auto;
+}
+
+.fchrome__brand {
+  position: absolute;
+  left: 1.75rem;
+  top: 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.fchrome__brand i {
+  width: 1.5rem;
+  height: 2px;
+  background: var(--blood);
+  box-shadow: 0 0 10px var(--red);
+  transform: rotate(-38deg);
+}
+
+.fchrome__tools {
+  position: absolute;
+  right: 1.75rem;
+  top: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.fchrome__tools a,
+.fchrome__tools button {
+  padding: 0.25rem 0;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: none;
+  color: rgba(243, 239, 230, 0.72);
+  transition: color 0.15s ease;
+}
+
+.fchrome__tools a:hover,
+.fchrome__tools button:hover {
+  color: #fff;
+}
+
+.fchrome__tools .fchrome__skip {
+  color: #fff;
+  border-bottom: 1px solid var(--blood);
+}
+
+.fchrome__nav {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.fchrome__nav ol {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.fchrome__nav button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.35rem 0;
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(243, 239, 230, 0.5);
+}
+
+.fchrome__nav span {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fchrome__nav i {
+  width: 1.4rem;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.fchrome__nav button:hover span,
+.fchrome__nav button:focus-visible span,
+.fchrome__nav .is-active span {
+  opacity: 1;
+  transform: none;
+}
+
+.fchrome__nav .is-active {
+  color: #fff;
+}
+
+.fchrome__nav .is-active i {
+  width: 2.4rem;
+  background: var(--blood);
+  box-shadow: 0 0 10px var(--red);
+}
+
+.fchrome__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 1.3rem;
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(243, 239, 230, 0.65);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: f-up 0.6s ease 1.2s both;
+}
+
+.fchrome__scroll i {
+  display: inline-block;
+  font-style: normal;
+  color: var(--blood);
+  animation: f-nudge 1.4s ease-in-out infinite;
+}
+
+@keyframes f-nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* ---------- Short screens ---------- */
+@media (max-height: 700px) {
+  .lead-f {
+    margin-top: 0.8rem;
+    font-size: 0.98rem;
+  }
+
+  .row-f {
+    margin-top: 1.1rem;
+  }
+
+  .skills {
+    gap: 0.7rem;
+    margin-top: 1.1rem;
+  }
+
+  .pane--work {
+    top: 4.4rem;
+    bottom: 1.4rem;
+  }
+
+  .card__name {
+    padding: 0.45rem 0.65rem 0.5rem;
+    font-size: 0.84rem;
+  }
+
+  .fform textarea {
+    height: 5.2rem;
+  }
+}
+
+/* ---------- Phones and tall windows: film on top, words under it ---------- */
+.film--compact .film__shade {
+  background: linear-gradient(180deg, rgba(5, 5, 7, 0.62), transparent 24%, transparent 66%, var(--night));
+}
+
+.film--compact .film__shade::before,
+.film--compact .film__shade::after {
+  display: none;
+}
+
+.film--compact .film__embers {
+  height: var(--band);
+}
+
+.film--compact .film__panel {
+  top: var(--band);
+  bottom: 2.9rem;
+}
+
+.film--compact .pane--side,
+.film--compact .pane--work {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0.6rem 1.25rem 1.6rem;
+  transform: none;
+}
+
+.film--compact .pane--contact {
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+}
+
+.film--compact .name {
+  margin-top: 0.6rem;
+  font-size: clamp(2.3rem, 13vw, 4rem);
+}
+
+.film--compact .title-f {
+  font-size: clamp(1.45rem, 6.6vw, 2.2rem);
+}
+
+.film--compact .lead-f {
+  margin-top: 0.8rem;
+  font-size: 1rem;
+}
+
+.film--compact .row-f {
+  margin-top: 1.1rem;
+}
+
+.film--compact .cutzone {
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--band));
+  bottom: auto;
+  height: var(--band);
+}
+
+.film--compact .cutzone__hint {
+  bottom: 3%;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+}
+
+.film--compact .pane__caption {
+  position: static;
+  max-width: none;
+  padding: 0.6rem 1.25rem 1.5rem;
+}
+
+.film--compact .pane--work {
+  padding-top: 0.4rem;
+}
+
+.film--compact .work__head {
+  margin-top: 0;
+  margin-bottom: 0.8rem;
+}
+
+.film--compact .work__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 0;
+}
+
+.film--compact .card__name {
+  gap: 0.45rem;
+  padding: 0.45rem 0.55rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.film--compact .pview__grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.4rem;
+  padding: 4.2rem 1.25rem 4rem;
+}
+
+.film--compact .fchrome__brand {
+  left: 1rem;
+  top: 0.9rem;
+  gap: 0.55rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+}
+
+.film--compact .fchrome__tools {
+  right: 1rem;
+  top: 0.85rem;
+  gap: 0.9rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+}
+
+.film--compact .fchrome__tools a {
+  display: none;
+}
+
+.film--compact .fchrome__scroll {
+  display: none;
+}
+
+.film--compact .fchrome__nav {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  height: 2.9rem;
+  background: var(--night);
+  border-top: 1px solid rgba(243, 239, 230, 0.12);
+  transform: none;
+}
+
+.film--compact .fchrome__nav ol {
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0;
+  height: 100%;
+}
+
+.film--compact .fchrome__nav li {
+  height: 100%;
+}
+
+.film--compact .fchrome__nav button {
+  flex-direction: column-reverse;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 0;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+}
+
+.film--compact .fchrome__nav span {
+  opacity: 1;
+  transform: none;
+}
+
+.film--compact .fchrome__nav i,
+.film--compact .fchrome__nav .is-active i {
+  width: 1.3rem;
+}
