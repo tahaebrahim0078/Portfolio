@@ -785,3 +785,68 @@
     grid-template-columns: 1fr;
   }
 }
+/* ---------- Services and process (plain page) ---------- */
+.service__list,
+.service__steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service__list {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.service__steps {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.service__list li,
+.service__steps li {
+  padding: 1.1rem 1.2rem;
+  border: 2px solid rgba(243, 239, 230, 0.2);
+  border-left: 4px solid var(--red);
+}
+
+.service__list h3,
+.service__steps h4 {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.service__list p,
+.service__steps p {
+  margin-top: 0.4rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.service__how {
+  margin: 3rem 0 1.2rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 3vw, 1.9rem);
+}
+
+.service__steps span {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--red);
+}
+
+.service__proof {
+  margin-top: 1.6rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.service__proof strong {
+  margin-right: 0.4rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  color: var(--red);
+}

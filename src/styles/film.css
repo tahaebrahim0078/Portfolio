@@ -35,7 +35,7 @@ html.film body {
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  transition: transform 1.4s cubic-bezier(0.3, 0.1, 0.2, 1);
+  transition: transform 1s cubic-bezier(0.3, 0.1, 0.2, 1);
   will-change: transform;
 }
 
@@ -107,19 +107,24 @@ html.film body {
   background: radial-gradient(120% 95% at 72% 50%, rgba(5, 5, 7, 0.84), rgba(5, 5, 7, 0.5) 62%, transparent);
 }
 
-.film__shade[data-panel="0"]::before,
-.film__shade[data-panel="1"]::before,
-.film__shade[data-panel="4"]::before {
+.film__shade[data-panel="start"]::before,
+.film__shade[data-panel="blade"]::before,
+.film__shade[data-panel="contact"]::before {
   opacity: 1;
 }
 
 /* Let the burst be seen before the room dims for the screenshots. */
-.film__shade[data-panel="3"]::after {
+.film__shade[data-panel="work"]::after {
   opacity: 1;
-  transition: opacity 1.1s ease 0.75s;
+  transition: opacity 0.8s ease 0.5s;
 }
 
-.film__shade[data-panel="3"][data-instant]::after {
+.film__shade[data-panel="services"]::after,
+.film__shade[data-panel="process"]::after {
+  opacity: 1;
+}
+
+.film__shade[data-panel="work"][data-instant]::after {
   transition-delay: 0s;
 }
 
@@ -142,7 +147,7 @@ html.film body {
   background: #000;
   opacity: 1;
   pointer-events: none;
-  transition: opacity 1.1s ease 0.15s;
+  transition: opacity 0.8s ease 0.1s;
 }
 
 .film__veil span {
@@ -174,8 +179,8 @@ html.film body {
 }
 
 .up {
-  animation: f-up 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--d, 0) * 90ms + 140ms);
+  animation: f-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 60ms + 80ms);
 }
 
 @keyframes f-up {
@@ -654,8 +659,169 @@ html.film body {
   border-color: var(--blood);
 }
 
+/* Services and process: wider than the other side panels, they carry more words. */
+.pane--wide {
+  left: 46%;
+  right: 10.5rem; /* clear of the section name beside the side list */
+  max-width: 46rem;
+  max-height: calc(100% - 6.5rem);
+}
+
+@media (max-height: 780px) {
+  .pane--wide .lead-f--wide {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+  }
+
+  .svc {
+    margin-top: 0.8rem;
+  }
+
+  .svc li {
+    padding: 0.42rem 0;
+  }
+
+  .svc p,
+  .steps p {
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  .steps li {
+    padding: 0.65rem 0.85rem 0.75rem;
+  }
+}
+
+.lead-f--wide {
+  max-width: none;
+  margin-top: 0.8rem;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.svc,
+.steps {
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc li {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr;
+  gap: 0.2rem 0.6rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid rgba(243, 239, 230, 0.13);
+}
+
+.svc span,
+.steps span {
+  font-family: var(--display);
+  color: var(--blood);
+}
+
+.svc span {
+  padding-top: 0.12rem;
+  font-size: 0.8rem;
+}
+
+.svc h3,
+.steps h3 {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--paper);
+}
+
+.svc p,
+.steps p {
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #c9c5bb;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.steps li {
+  padding: 0.85rem 1rem 0.95rem;
+  background: rgba(5, 5, 7, 0.55);
+  border: 1px solid rgba(243, 239, 230, 0.12);
+  border-left: 2px solid var(--blood);
+}
+
+.steps span {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.steps h3 {
+  margin-top: 0.45rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.proof {
+  margin-top: 1rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #dcd8ce;
+}
+
+.proof strong {
+  margin-right: 0.35rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  color: var(--ice);
+}
+
+/* The sound switch on the first screen: sound is half of the film. */
+.soundcue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.3rem;
+  padding: 0.35rem 0;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(243, 239, 230, 0.8);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(243, 239, 230, 0.25);
+  cursor: pointer;
+}
+
+.soundcue:hover,
+.soundcue[aria-pressed="true"] {
+  color: #fff;
+  border-color: var(--blood);
+}
+
+.soundcue i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgba(243, 239, 230, 0.35);
+}
+
+.soundcue[aria-pressed="true"] i {
+  background: var(--blood);
+  box-shadow: 0 0 10px var(--blood);
+}
+
 /* Contact */
 .pane--contact {
+  max-height: calc(100% - 6rem);
   padding: 1.7rem 1.9rem;
   background: rgba(5, 5, 7, 0.62);
   border: 1px solid rgba(243, 239, 230, 0.1);
@@ -936,6 +1102,14 @@ html.film body {
   transform: none;
 }
 
+.film--compact .pane--wide {
+  right: 0;
+}
+
+.film--compact .steps {
+  grid-template-columns: 1fr;
+}
+
 .film--compact .pane--contact {
   background: none;
   border: 0;
@@ -1068,6 +1242,21 @@ html.film body {
 .film--compact .fchrome__nav span {
   opacity: 1;
   transform: none;
+}
+
+/* Seven names across a small phone: tighten them so they never touch. */
+@media (max-width: 420px) {
+  .film--compact .fchrome__nav button {
+    font-size: 0.5rem;
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (max-width: 340px) {
+  .film--compact .fchrome__nav button {
+    font-size: 0.45rem;
+    letter-spacing: 0;
+  }
 }
 
 .film--compact .fchrome__nav i,

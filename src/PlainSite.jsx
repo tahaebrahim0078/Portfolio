@@ -5,6 +5,7 @@ import Hud from "./components/Hud";
 import Hero from "./components/Hero";
 import Moves from "./components/Moves";
 import Stages from "./components/Stages";
+import Service from "./components/Service";
 import Challenge from "./components/Challenge";
 import Footer from "./components/Footer";
 
@@ -20,6 +21,7 @@ export default function PlainSite() {
             <Hero />
             <Moves />
             <Stages />
+            <Service />
             <Challenge />
           </main>
           <Footer />

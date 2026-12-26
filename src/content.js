@@ -4,10 +4,10 @@
 export const fighter = {
   first: "TAHA",
   last: "EBRAHIM",
-  title: "Software Designer · Front-End Developer",
-  bio: "I'm Taha Ebrahim — a software designer and front-end developer. I build fast, animated interfaces with React, Next.js and TypeScript, and I know my way around the back end with Node.js and MongoDB.",
+  title: "Full Stack Developer",
+  bio: "I'm Taha Ebrahim — a full stack developer. I build fast, animated interfaces with React, Next.js and TypeScript, and I know my way around the back end with Node.js and MongoDB.",
   stats: [
-    { label: "CLASS", value: "Front-End Developer" },
+    { label: "CLASS", value: "Full Stack Developer" },
     { label: "STYLE", value: "React / Next.js" },
     { label: "WEAPON", value: "TypeScript" },
     { label: "PUBLIC REPOS", value: "16" },
@@ -116,12 +116,12 @@ export const FORMSPREE_ID = "mgegrzpv";
 
 // ---------- The film (default site) ----------
 
-export const beatLabels = ["Start", "Blade", "Backlog", "Work", "Contact"];
+export const beatLabels = ["Start", "Blade", "Backlog", "Work", "Services", "Process", "Contact"];
 
 export const filmCopy = {
   start: {
-    eyebrow: "Front-end developer",
-    lead: "I design and build fast, animated interfaces with React, Next.js and TypeScript.",
+    eyebrow: "Full stack developer",
+    lead: "I build company websites and web apps that load fast and bring in customers. One developer for the whole job: design, code, server and tracking.",
     work: "See the work",
     contact: "Contact",
   },
@@ -141,6 +141,30 @@ export const filmCopy = {
     eyebrow: "The work",
     title: "What came out",
     note: "Six projects. Open one.",
+  },
+  services: {
+    eyebrow: "What I can do for you",
+    title: ["One developer", "for the whole job."],
+    lead: "Based in Egypt, working remotely in Arabic and English. I studied business before software, so I build for results, not just screens.",
+    items: [
+      { name: "Company websites", text: "Fast, bilingual Arabic / English sites that look sharp, rank on Google and are easy to grow." },
+      { name: "Web apps and booking systems", text: "Booking flows, price calculators, dashboards and the APIs behind them, connected to your CRM." },
+      { name: "Speed and SEO rescue", text: "Slow site or falling traffic? I migrate and tune it without breaking a single URL or ranking." },
+      { name: "Leads and tracking", text: "Every form lands in your CRM and every conversion is tracked, so you know what your ads are buying." },
+      { name: "Launch and hosting", text: "Deployed on your own cloud server with SSL and security hardening, and kept fast under real traffic." },
+    ],
+  },
+  process: {
+    eyebrow: "How we will work",
+    title: ["From first call to launch,", "in four steps."],
+    steps: [
+      { name: "Talk", text: "A short call to understand your business, your customers and what the site needs to do." },
+      { name: "Plan", text: "A clear written scope: pages, features, timeline and price. No vague estimates." },
+      { name: "Build", text: "You watch progress on a live preview link as I go, and give feedback early." },
+      { name: "Launch", text: "Deployed, tested end to end, tracked in analytics, and handed over with docs." },
+    ],
+    proof: { figure: "99%", text: "less blocking time on a client site I rebuilt in 2026, with no broken URLs." },
+    cta: "Start a project",
   },
   contact: {
     eyebrow: "Your move",

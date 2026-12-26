@@ -8,7 +8,7 @@ export default function Challenge() {
   return (
     <section id="challenge" className="section challenge" tabIndex={-1}>
       <div className="wrap">
-        <SectionTitle no="04" jp="挑">
+        <SectionTitle no="05" jp="挑">
           Challenge me
         </SectionTitle>
         <div className="challenge__grid">

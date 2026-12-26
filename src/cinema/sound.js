@@ -20,25 +20,6 @@ function noise(seconds) {
   return src;
 }
 
-// The guard meeting the sheath: one short, bright tick.
-export function playClick() {
-  if (!on || !ctx) return;
-  const t = ctx.currentTime;
-  [1800, 4200].forEach((freq, i) => {
-    const osc = ctx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.6, t + 0.08);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.22 / (i + 1), t + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.14);
-  });
-}
-
 // The blade through the air: filtered noise sweeping down, plus a short ring of steel.
 export function playSlash() {
   if (!on || !ctx) return;

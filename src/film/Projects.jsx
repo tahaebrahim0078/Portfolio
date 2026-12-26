@@ -19,7 +19,7 @@ export function Projects({ box, instant, open }) {
   // play it in from its task card. Only on arrival, never on a resize.
   useLayoutEffect(() => {
     const { box: frame, instant: fast } = start.current;
-    const duration = fast ? 550 : 1150;
+    const duration = fast ? 450 : 900;
     const gap = fast ? 40 : 110;
     const running = cards.current.flatMap((el, i) => {
       if (!el?.animate) return [];

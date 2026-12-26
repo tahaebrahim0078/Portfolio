@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import "../styles/film.css";
-import { BACKLOG, BEATS, CLIPS, FINALE, WORK, file, isCompact, mediaBox } from "./beats";
-import { Backlog, Blade, Contact, Start } from "./Panels";
+import { BACKLOG, BEATS, CLIPS, CUES, FINALE, PROCESS, SERVICES, SPEED, WORK, file, isCompact, mediaBox } from "./beats";
+import { Backlog, Blade, Contact, Process, Services, Start } from "./Panels";
 import { Projects, ProjectView } from "./Projects";
 import FilmChrome from "./FilmChrome";
 import Embers from "../cinema/Embers";
-import { playClick, playSlash, playSplit, setSound } from "../cinema/sound";
+import * as audio from "./audio";
 import { beatLabels, stages } from "../content";
 
 const LAST = BEATS.length - 1;
@@ -111,6 +111,8 @@ export default function Film() {
       clearTimeout(watchdog.current);
       clearTimeout(coverTimer.current);
       if (running != null) clipEls.current[running]?.pause();
+      // A clip that was cut short takes its sound with it.
+      if (!played) audio.stop();
       clipRef.current = null;
       beatRef.current = to;
       setClip(null);
@@ -132,7 +134,8 @@ export default function Film() {
       // The clip's last frame stays up while the held frame fades in under it.
       if (played) coverTimer.current = setTimeout(uncover, 520);
       else uncover();
-      quietUntil.current = performance.now() + 350;
+      // Hold the new stop for a moment, so leftover scroll does not carry on.
+      quietUntil.current = performance.now() + (played ? 900 : 500);
     },
     [showProject],
   );
@@ -157,6 +160,7 @@ export default function Film() {
       setShown(null);
       setBurst(false);
       el.currentTime = from;
+      el.playbackRate = SPEED[CLIPS[i]] ?? 1;
       el.play().catch(() => clipRef.current === i && land(i + 1));
       // Never leave the visitor on a frozen screen: no picture, no wait.
       watchdog.current = setTimeout(() => {
@@ -195,12 +199,10 @@ export default function Film() {
         if (dir < 0) showProject(null);
         return;
       }
-      // Any move during a clip ends the clip: forward to where it was going,
-      // back to where it came from.
-      if (clipRef.current != null) {
-        land(dir > 0 ? clipRef.current + 1 : clipRef.current);
-        return;
-      }
+      // A clip always plays to its end. An eager hand sends more scroll than
+      // one move needs, and that extra must not skip the film. Skipping is a
+      // deliberate act: the skip button or the section links.
+      if (clipRef.current != null) return;
       const from = beatRef.current;
       const to = clamp(from + dir);
       if (to === from) return;
@@ -237,23 +239,22 @@ export default function Film() {
 
   // Sounds and the burst are tied to the film's own clock, not to a timer.
   useEffect(() => {
-    if (clip !== FINALE_CLIP) return undefined;
+    if (clip == null) return undefined;
     const el = clipEls.current[clip];
+    const m = marks.current;
+    // A clip that starts part-way in has already passed its earlier sounds.
+    const cues = (CUES[CLIPS[clip]] ?? []).filter((c) => c.at >= el.currentTime - 0.05);
     let raf = 0;
     const tick = () => {
       const t = el.currentTime;
-      const m = marks.current;
-      if (!m.slash && t >= FINALE.slash) {
-        m.slash = true;
-        playSlash();
+      for (const c of cues) {
+        if (!m[c.cue] && t >= c.at) {
+          m[c.cue] = true;
+          audio.play(c.cue, t);
+        }
       }
-      if (!m.click && t >= FINALE.click) {
-        m.click = true;
-        playClick();
-      }
-      if (!m.burst && t >= FINALE.burst) {
-        m.burst = true;
-        playSplit();
+      if (clip === FINALE_CLIP && !m.shown && t >= FINALE.burst) {
+        m.shown = true;
         burstRef.current = true;
         setInstant(false);
         setBurst(true);
@@ -294,6 +295,25 @@ export default function Film() {
     let sum = 0;
     let spent = false;
     let quiet = 0;
+    // The browser may scroll the words before it reports the wheel, so where
+    // the panel stands cannot say whose move this was. A panel that has just
+    // moved owns the gesture: the film waits for the next one.
+    let seenBox = null;
+    let seenTop = 0;
+    let scrolledAt = 0;
+    const onScroll = (e) => {
+      if (!e.target.hasAttribute?.("data-scroll")) return;
+      scrolledAt = performance.now();
+      seenBox = e.target;
+      seenTop = e.target.scrollTop;
+    };
+    const justScrolled = (target) => {
+      const box = target.closest?.("[data-scroll]") ?? null;
+      const moved = !!box && box === seenBox && Math.abs(box.scrollTop - seenTop) > 1;
+      seenBox = box;
+      seenTop = box ? box.scrollTop : 0;
+      return moved || (!!box && performance.now() - scrolledAt < 180);
+    };
     const onWheel = (e) => {
       clearTimeout(quiet);
       quiet = setTimeout(() => {
@@ -302,7 +322,7 @@ export default function Film() {
       }, 220);
       if (!ready()) spent = true;
       if (spent) return;
-      if (scrollsInside(scrollRoom(e.target), e.deltaY)) {
+      if (justScrolled(e.target) || scrollsInside(scrollRoom(e.target), e.deltaY)) {
         spent = true; // this gesture belongs to the panel
         return;
       }
@@ -316,9 +336,11 @@ export default function Film() {
       if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
       const onControl = e.target.closest?.("button, a");
       const open = projectRef.current;
+      // A held key repeats many times a second: only the first press moves.
+      const move = (dir) => !e.repeat && ready() && step(dir);
       if (e.key === "Escape" && open != null) showProject(null);
-      else if (e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !onControl)) step(1);
-      else if (e.key === "ArrowUp" || e.key === "PageUp") step(-1);
+      else if (e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !onControl)) move(1);
+      else if (e.key === "ArrowUp" || e.key === "PageUp") move(-1);
       else if (e.key === "Home") goTo(0);
       else if (e.key === "End") goTo(LAST);
       else if (open != null && e.key === "ArrowRight") showProject((open + 1) % stages.length);
@@ -343,12 +365,14 @@ export default function Film() {
     };
 
     window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     return () => {
       clearTimeout(quiet);
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchend", onTouchEnd);
@@ -369,16 +393,26 @@ export default function Film() {
   const box = mediaBox(size.w, size.h, BEATS[beat]);
   const workBox = useMemo(() => mediaBox(size.w, size.h, BEATS[WORK]), [size.w, size.h]);
 
+  const toggleSound = () => {
+    audio.setSound(!sound);
+    setSoundOn(!sound);
+    if (!sound) audio.play("click");
+  };
+
   const renderPanel = () => {
     switch (panel) {
       case 0:
-        return <Start toWork={() => goTo(WORK)} toContact={() => goTo(LAST)} />;
+        return <Start toWork={() => goTo(WORK)} toContact={() => goTo(LAST)} sound={sound} toggleSound={toggleSound} />;
       case 1:
         return <Blade />;
       case BACKLOG:
         return <Backlog onCut={cut} />;
       case WORK:
         return <Projects box={workBox} instant={instant} open={showProject} />;
+      case SERVICES:
+        return <Services />;
+      case PROCESS:
+        return <Process toContact={() => goTo(LAST)} />;
       case LAST:
         return <Contact />;
       default:
@@ -440,7 +474,7 @@ export default function Film() {
               />
             ))}
         </div>
-        <div className="film__shade" data-panel={panel ?? "none"} data-instant={instant || undefined} />
+        <div className="film__shade" data-panel={panel == null ? "none" : BEATS[panel].id} data-instant={instant || undefined} />
       </div>
 
       <Embers className="film__embers" />
@@ -465,11 +499,7 @@ export default function Film() {
         inProject={project != null}
         goTo={goTo}
         sound={sound}
-        toggleSound={() => {
-          setSound(!sound);
-          setSoundOn(!sound);
-          if (!sound) playClick();
-        }}
+        toggleSound={toggleSound}
       />
 
       <div className="film__veil" aria-hidden="true">

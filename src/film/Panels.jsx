@@ -6,7 +6,7 @@ import { fighter, filmCopy, FORMSPREE_ID, moves } from "../content";
 // carries --d, its place in the queue, so the panel arrives line by line.
 const up = (d) => ({ className: "up", style: { "--d": d } });
 
-export function Start({ toWork, toContact }) {
+export function Start({ toWork, toContact, sound, toggleSound }) {
   const copy = filmCopy.start;
   return (
     <section className="pane pane--side" aria-label="Introduction" data-scroll>
@@ -29,6 +29,10 @@ export function Start({ toWork, toContact }) {
           {copy.contact}
         </button>
       </div>
+      <button {...up(4)} type="button" className="up soundcue" aria-pressed={sound} onClick={toggleSound}>
+        <i aria-hidden="true" />
+        {sound ? "Sound is on" : "Turn the sound on"}
+      </button>
     </section>
   );
 }
@@ -190,6 +194,71 @@ export function Contact() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// Who you would be working with, and what he can take off your hands.
+export function Services() {
+  const copy = filmCopy.services;
+  return (
+    <section className="pane pane--side pane--wide" aria-label="Services" data-scroll>
+      <p {...up(0)} className="up eyebrow-f">
+        {copy.eyebrow}
+      </p>
+      <h2 {...up(1)} className="up title-f title-f--sm" data-focus tabIndex={-1}>
+        {copy.title[0]}
+        <br />
+        <span>{copy.title[1]}</span>
+      </h2>
+      <p {...up(2)} className="up lead-f lead-f--wide">
+        {copy.lead}
+      </p>
+      <ol className="svc">
+        {copy.items.map((item, i) => (
+          <li key={item.name} {...up(3 + i)} className="up">
+            <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h3>{item.name}</h3>
+              <p>{item.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+// How a project runs, from the first call to launch day.
+export function Process({ toContact }) {
+  const copy = filmCopy.process;
+  return (
+    <section className="pane pane--side pane--wide" aria-label="Process" data-scroll>
+      <p {...up(0)} className="up eyebrow-f">
+        {copy.eyebrow}
+      </p>
+      <h2 {...up(1)} className="up title-f title-f--sm" data-focus tabIndex={-1}>
+        {copy.title[0]}
+        <br />
+        <span>{copy.title[1]}</span>
+      </h2>
+      <ol className="steps">
+        {copy.steps.map((step, i) => (
+          <li key={step.name} {...up(2 + i)} className="up">
+            <span aria-hidden="true">{i + 1}</span>
+            <h3>{step.name}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p {...up(6)} className="up proof">
+        <strong>{copy.proof.figure}</strong> {copy.proof.text}
+      </p>
+      <div {...up(7)} className="up row-f">
+        <button type="button" className="fbtn" onClick={toContact}>
+          {copy.cta}
+        </button>
+      </div>
     </section>
   );
 }
