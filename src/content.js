@@ -4,10 +4,10 @@
 export const fighter = {
   first: "TAHA",
   last: "EBRAHIM",
-  title: "Full Stack Developer",
-  bio: "I'm Taha Ebrahim — a full stack developer. I build fast, animated interfaces with React, Next.js and TypeScript, and I know my way around the back end with Node.js and MongoDB.",
+  title: "Software Engineer",
+  bio: "I'm Taha Ebrahim — a software engineer. I build fast, animated interfaces with React, Next.js and TypeScript, and I know my way around the back end with Node.js and MongoDB.",
   stats: [
-    { label: "CLASS", value: "Full Stack Developer" },
+    { label: "CLASS", value: "Software Engineer" },
     { label: "STYLE", value: "React / Next.js" },
     { label: "WEAPON", value: "TypeScript" },
     { label: "PUBLIC REPOS", value: "16" },
@@ -120,7 +120,7 @@ export const beatLabels = ["Start", "Blade", "Backlog", "Work", "Services", "Pro
 
 export const filmCopy = {
   start: {
-    eyebrow: "Full stack developer",
+    eyebrow: "Software engineer",
     lead: "I build company websites and web apps that load fast and bring in customers. One developer for the whole job: design, code, server and tracking.",
     work: "See the work",
     contact: "Contact",
